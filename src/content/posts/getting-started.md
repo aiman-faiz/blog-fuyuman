@@ -20,7 +20,6 @@ Welcome to Astro Modular! This quick start guide will get your blog running in m
 
 ## Get Astro Modular
 
-Hello this is a test
 
 > [!important] Vault CMS is already included
 > Astro Modular ships with Vault CMS and every Obsidian plugin it uses, preconfigured in `src/content/.obsidian/`. Don't install Vault CMS separately: its installer copies its own `.obsidian` and `_bases` folders over the ones bundled here.
