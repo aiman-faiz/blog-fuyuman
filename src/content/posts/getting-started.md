@@ -18,6 +18,8 @@ draft: false
 ---
 Welcome to Astro Modular! This quick start guide will get your blog running in minutes. Choose your preferred workflow [below](posts/getting-started.md#Choose%20Your%20Workflow).
 
+![](attachments/IMG_6193.jpeg)
+
 ## Get Astro Modular
 
 
