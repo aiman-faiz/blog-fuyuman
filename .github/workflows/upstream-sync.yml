@@ -1,0 +1,144 @@
+# Requires Settings -> Actions -> General ->
+# "Allow GitHub Actions to create and approve pull requests".
+name: Sync Astro Modular upstream
+
+on:
+  schedule:
+    # Weekly Monday 09:00 Asia/Kuala_Lumpur
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-theme-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Check for a newer Astro Modular release
+        id: check
+        run: |
+          set -euo pipefail
+          release_url=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/davidvkimball/astro-modular/releases/latest)
+          tag="${release_url##*/}"
+          latest="${tag#v}"
+          current=$(jq -r '.version' package.json)
+          if [ -z "$latest" ] || [ "$latest" = "latest" ]; then
+            echo "::error::Could not resolve latest Astro Modular release"
+            exit 1
+          fi
+          echo "Current version: $current"
+          echo "Latest version:  $latest"
+          if [ "$latest" = "$current" ]; then
+            echo "Already up to date."
+            echo "update=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          newest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)
+          if [ "$newest" != "$latest" ]; then
+            echo "Local version ($current) is newer than latest release ($latest); skipping."
+            echo "update=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          existing=$(gh pr list --state open --search "chore: update Astro Modular to v${latest} in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            echo "PR #$existing for v$latest is already open; skipping."
+            echo "update=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "update=true" >> "$GITHUB_OUTPUT"
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Update theme files and merge config
+        if: steps.check.outputs.update == 'true'
+        env:
+          CURRENT: ${{ steps.check.outputs.current }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/preserve"
+          cp src/config.ts "$RUNNER_TEMP/preserve/config.ts"
+          cp public/CNAME "$RUNNER_TEMP/preserve/CNAME"
+          cp -R .github "$RUNNER_TEMP/preserve/github"
+          cp renovate.json5 "$RUNNER_TEMP/preserve/renovate.json5"
+
+          curl -fsSL "https://raw.githubusercontent.com/davidvkimball/astro-modular/${CURRENT}/src/config.ts" -o "$RUNNER_TEMP/base-config.ts" \
+            || curl -fsSL "https://raw.githubusercontent.com/davidvkimball/astro-modular/v${CURRENT}/src/config.ts" -o "$RUNNER_TEMP/base-config.ts"
+
+          pnpm run update
+
+          cp src/config.ts "$RUNNER_TEMP/theirs-config.ts"
+          cp "$RUNNER_TEMP/preserve/config.ts" "$RUNNER_TEMP/ours-config.ts"
+
+          # Restore site automation and remove upstream dev-only files.
+          rm -rf cli .ref AGENTS.md
+          rm -rf .github
+          cp -R "$RUNNER_TEMP/preserve/github" .github
+          cp "$RUNNER_TEMP/preserve/CNAME" public/CNAME
+          cp "$RUNNER_TEMP/preserve/renovate.json5" renovate.json5
+
+          if git merge-file -p --diff3 "$RUNNER_TEMP/ours-config.ts" "$RUNNER_TEMP/base-config.ts" "$RUNNER_TEMP/theirs-config.ts" > "$RUNNER_TEMP/merged-config.ts"; then
+            cp "$RUNNER_TEMP/merged-config.ts" src/config.ts
+            echo "Merged src/config.ts cleanly."
+          else
+            echo "::error::Upstream changed src/config.ts in a way that conflicts with your local settings. Merge src/config.ts manually."
+            exit 1
+          fi
+
+      - name: Validate updated site
+        if: steps.check.outputs.update == 'true'
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          pnpm check-images
+          pnpm build
+
+      - name: Create pull request
+        if: steps.check.outputs.update == 'true'
+        env:
+          LATEST: ${{ steps.check.outputs.latest }}
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes to commit; skipping PR."
+            exit 0
+          fi
+          branch="chore/upstream-theme-v${LATEST}-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "chore: update Astro Modular to v${LATEST}"
+          git push -u origin "$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "chore: update Astro Modular to v${LATEST}" \
+            --body "Automated update from the upstream Astro Modular release.
+
+          - Release: https://github.com/davidvkimball/astro-modular/releases/tag/${TAG}
+          - Local src/config.ts changes were merged with upstream changes using a three-way merge.
+          - Validation passed: pnpm install --frozen-lockfile, pnpm check-images, pnpm build.
+
+          Merge this PR to deploy the updated site."

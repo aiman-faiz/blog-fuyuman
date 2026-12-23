@@ -1,0 +1,58 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  // Requires the Mend Renovate GitHub App installed on this repository.
+  extends: ["config:recommended", ":configMigration"],
+
+  timezone: "Asia/Kuala_Lumpur",
+  // Nightly window; minimumReleaseAge keeps updates off the bleeding edge.
+  schedule: ["* 0-5 * * *"],
+  minimumReleaseAge: "3 days",
+
+  // Open security updates outside the normal schedule.
+  osvVulnerabilityAlerts: true,
+
+  // Let Renovate merge after CI passes; no GitHub auto-merge repo setting required.
+  platformAutomerge: false,
+  automergeType: "pr",
+
+  prHourlyLimit: 4,
+  prConcurrentLimit: 10,
+
+  labels: ["dependencies"],
+  commitMessageTopic: "{{depName}}",
+  commitMessageExtra: "to {{newVersion}}",
+
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ["before 4am on Saturday"],
+    automerge: true,
+  },
+
+  packageRules: [
+    {
+      description: "Lock file maintenance has no release timestamp; exempt it from release-age checks",
+      matchUpdateTypes: ["lockFileMaintenance"],
+      minimumReleaseAge: null,
+    },
+    {
+      description: "Group and automerge non-major updates for stable npm packages",
+      matchManagers: ["npm"],
+      matchUpdateTypes: ["minor", "patch"],
+      matchCurrentVersion: "!/^0/",
+      groupName: "non-major npm dependencies",
+      automerge: true,
+    },
+    {
+      description: "Group GitHub Actions updates",
+      matchManagers: ["github-actions"],
+      groupName: "GitHub Actions",
+    },
+    {
+      description: "Automerge non-major GitHub Actions updates after CI passes",
+      matchManagers: ["github-actions"],
+      matchUpdateTypes: ["minor", "patch", "pin", "digest"],
+      automerge: true,
+    },
+  ],
+}
