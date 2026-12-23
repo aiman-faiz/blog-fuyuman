@@ -8,6 +8,7 @@ tags:
   - quick-start
   - astro
   - blog
+  - special
 image: "[[attachments/sunset.png]]"
 imageAlt: A pink and purple sunset over the sea.
 imageOG: true
@@ -18,6 +19,8 @@ draft: false
 Welcome to Astro Modular! This quick start guide will get your blog running in minutes. Choose your preferred workflow [below](posts/getting-started.md#Choose%20Your%20Workflow).
 
 ## Get Astro Modular
+
+Hello this is a test
 
 > [!important] Vault CMS is already included
 > Astro Modular ships with Vault CMS and every Obsidian plugin it uses, preconfigured in `src/content/.obsidian/`. Don't install Vault CMS separately: its installer copies its own `.obsidian` and `_bases` folders over the ones bundled here.
