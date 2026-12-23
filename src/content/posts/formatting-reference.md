@@ -54,7 +54,6 @@ Our theme supports Obsidian-style callouts with proper icons and styling. Each c
 
 ### Basic Callouts
 
-
 > [!note]
 > This is a note callout. Use it for general information that readers should be aware of.
 
