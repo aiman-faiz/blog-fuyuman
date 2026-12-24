@@ -12,6 +12,7 @@ Welcome to **Astro Modular**, an Astro blog theme template designed for Obsidian
 
 ## Philosophy
 
+
 Great content deserves great presentation without complexity. This blog theme is built on four core principles:
 
 ### Clarity First
