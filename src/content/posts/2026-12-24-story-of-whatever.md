@@ -13,9 +13,8 @@ targetKeyword: ""
 draft: false
 aliases:
   - index
+  - story-of-whatever
 ---
 Hello
-
-![](attachments/Drawing.png#invert)
 
 ![](attachments/IMG_6180.png)
