@@ -4,7 +4,7 @@ date: 2026-12-24
 description: ""
 tags:
   - story
-image: ""
+image: "[[attachments/IMG_6180.png]]"
 imageAlt: ""
 imageOG: false
 hideCoverImage: false
@@ -17,4 +17,3 @@ aliases:
 ---
 Hello
 
-![](attachments/IMG_6180.png)
