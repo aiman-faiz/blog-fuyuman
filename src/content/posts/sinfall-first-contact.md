@@ -1,10 +1,11 @@
 ---
-title: Miyamoto’s story
+title: "Sinfall: First Contact"
 date: 2026-12-24
 description: A story about revenge, warmth, and realisation.
 tags:
   - story
   - essay
+  - sinfall
 image:
 imageAlt: ""
 imageOG: false
@@ -14,10 +15,11 @@ targetKeyword: ""
 draft: false
 aliases:
   - index
-  - Miyamoto’s story
+  - Sinfall
 ---
 
-# Miyamoto’s story
+
+# Sinfall: First contact
 
 
 On a lovely day on the outskirts of Tokyo, there lived a boy named Miyamoto. Miyamoto had a great life, enjoying life with his family and friends — a truly great life. Miyamoto was always with his friends at school, golden sunlight bathing them as they talked and played with joy. Even when he moved to high school, he still preformed well in school. He would always walk home with his friends, their laughter echoing across the peaceful neighbourhood. He occasionally stopped at a shop or restaurant to spend time with his friends, he would always play warfare games and racing games, playing with his friends as they joked and laughed in happiness —he wished times like these would freeze so that he could forever be happy.
@@ -135,7 +137,7 @@ Then Miyamoto realised, his eyes and mind was clogged with the grief of the bomb
 
 Memories of his past zoomed back into his mind, the golden rays of sunlight shining while he walked with his friends. But then… a bomb hit Miyamoto, his memories flashing as he climbed out of the wreckage of his tank. He saw a jet. The same jet that destroyed his past, he saw a missile launcher on the ground. He took it and pulled the trigger on the jet. Time seemed to slow down as the missile zoomed towards the jet, then the jet exploded.
 
-	“Miyamoto! Stop dreaming and get in the back of my tank!” Exclaimed Ace
+	“Miyamoto! What the hell is that jet? Anyways, come here and get in the back of my tank!” Exclaimed Ace
 
 They drove out into the sunset, cheering as they drove out. Miyamoto had achieved the warmth he yearned for, not from his revenge but from his friends.
 
